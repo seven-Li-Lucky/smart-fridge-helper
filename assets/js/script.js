@@ -43,6 +43,9 @@ const RECIPE_PREFERENCE_PROFILE_STORAGE_KEY = "smartFridgeRecipePreferenceProfil
 // 天气与时令上下文缓存键名：用于减少重复定位和天气请求频率。
 const SEASONAL_CONTEXT_CACHE_STORAGE_KEY = "smartFridgeSeasonalContextCache";
 
+// 首次定位授权触发标记键名：用于确保“首次交互触发定位授权”只执行一次，不反复打扰用户。
+const SEASONAL_LOCATION_PROMPT_ONCE_STORAGE_KEY = "smartFridgeSeasonalLocationPromptOnce";
+
 // Open-Meteo 天气接口（免 key）：用于读取当前温度、天气码和降水信息。
 const OPEN_METEO_FORECAST_API_URL = "https://api.open-meteo.com/v1/forecast";
 
@@ -2625,6 +2628,79 @@ function saveSeasonalContextCache(contextObject) {
     } catch (error) {
         console.error("保存时令上下文缓存失败：", error);
     }
+}
+
+/**
+ * 读取“是否已执行过首次定位授权触发”标记。
+ * 说明：
+ * 1) 标记保存在 localStorage，因此刷新/重启浏览器后仍然生效；
+ * 2) 返回 true 表示已经触发过一次，不再重复弹授权。
+ * @returns {boolean}
+ */
+function hasSeasonalLocationPromptTriggeredOnce() {
+    try {
+        return String(localStorage.getItem(SEASONAL_LOCATION_PROMPT_ONCE_STORAGE_KEY) || "") === "1";
+    } catch (error) {
+        console.error("读取首次定位触发标记失败：", error);
+        return false;
+    }
+}
+
+/**
+ * 写入“首次定位授权已触发”标记。
+ * 说明：一旦写入成功，后续任何进入都不会再自动触发授权弹窗。
+ */
+function markSeasonalLocationPromptTriggeredOnce() {
+    try {
+        localStorage.setItem(SEASONAL_LOCATION_PROMPT_ONCE_STORAGE_KEY, "1");
+    } catch (error) {
+        console.error("保存首次定位触发标记失败：", error);
+    }
+}
+
+/**
+ * 绑定“首次交互后自动触发一次定位授权”。
+ * 设计目标：
+ * 1) 首屏加载阶段不主动弹窗，避免打断用户浏览；
+ * 2) 用户第一次真实交互（点击/触摸/按键）后再触发；
+ * 3) 只触发一次，后续不再打扰。
+ */
+function setupOneTimeLocationPromptOnFirstInteraction() {
+    // 若已触发过一次，直接退出，确保“只触发一次”。
+    if (hasSeasonalLocationPromptTriggeredOnce()) {
+        return;
+    }
+
+    // 用会话内标记防止同一时刻多事件（例如 touchstart + pointerdown）重复执行。
+    let hasTriggeredInCurrentSession = false;
+
+    // 统一移除监听器，避免首触发后继续占用事件处理。
+    const removeInteractionListeners = () => {
+        document.removeEventListener("pointerdown", handleFirstInteraction);
+        document.removeEventListener("touchstart", handleFirstInteraction);
+        document.removeEventListener("keydown", handleFirstInteraction);
+    };
+
+    const handleFirstInteraction = () => {
+        if (hasTriggeredInCurrentSession) {
+            return;
+        }
+        hasTriggeredInCurrentSession = true;
+
+        // 先写入“已触发”标记，严格保证只触发一次（即便用户拒绝授权也不再反复弹窗）。
+        markSeasonalLocationPromptTriggeredOnce();
+        removeInteractionListeners();
+
+        // 放到下一轮事件循环执行，避免和当前点击逻辑互相抢占主线程。
+        setTimeout(() => {
+            refreshSeasonalContext(true);
+        }, 0);
+    };
+
+    // 监听几类常见首次交互：鼠标/触屏点击、触摸开始、键盘操作。
+    document.addEventListener("pointerdown", handleFirstInteraction, { passive: true });
+    document.addEventListener("touchstart", handleFirstInteraction, { passive: true });
+    document.addEventListener("keydown", handleFirstInteraction);
 }
 
 /**
@@ -10207,6 +10283,8 @@ function initApp() {
     renderUndoDeleteButtonState();
     scheduleInitialRecommendationRefresh();
     scheduleDecorMediaActivation();
+    // 首次进入时，等待用户第一次交互后自动触发一次定位授权，不在首屏加载阶段打断体验。
+    setupOneTimeLocationPromptOnFirstInteraction();
 
     // 天气/节气联网请求改为“空闲时执行”，优先保证首屏渲染与交互速度。
     if ("requestIdleCallback" in window) {
