@@ -1,0 +1,19 @@
+﻿# Ignore OS files
+Thumbs.db
+Desktop.ini
+
+# Ignore editor files
+.vscode/
+.idea/
+*.tmp
+*.bak
+
+# Ignore Codex runtime helper dir
+.agents/
+
+# Ignore logs and runtime outputs
+*.log
+cloudflared-8090-*.log
+local-server-8090-*.log
+pinggy-*.log
+runtime/logs/

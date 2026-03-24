@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 统一使用 UTF-8，确保中文标题和中文注释显示正常 -->
+    <meta charset="UTF-8">
+    <!-- 移动端自适应视口设置 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- 独立菜谱页标题 -->
+    <title>管理菜谱 - 冰箱食材助手</title>
+    <!-- 先引入首页基础风格，再引入菜谱页定制样式，保持视觉一致 -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <!-- 引入独立的菜谱页样式 -->
+    <link rel="stylesheet" href="../assets/css/recipes.css">
+</head>
+<body>
+    <!-- 页面最外层容器：用于控制整体宽度和上下间距 -->
+    <div class="recipes-page-wrapper">
+        <!-- 顶部英雄区：强化“炫酷感”和页面主视觉 -->
+        <header class="recipes-hero" aria-labelledby="recipes-hero-title">
+            <!-- 顶部导航：返回主页按钮 -->
+            <div class="hero-top-row">
+                <a class="hero-back-link" href="../index.html">返回主页</a>
+                <span class="hero-badge">菜谱研究所</span>
+            </div>
+
+            <!-- 主标题和副标题 -->
+            <h1 id="recipes-hero-title">管理菜谱</h1>
+            <p id="recipes-hero-subtitle">
+                在这里维护你的常做菜，系统会据此给出更贴合家庭口味的推荐。
+            </p>
+
+            <!-- 关键指标区：用于展示菜谱总数、库存种类、忌口数量 -->
+            <div class="hero-metrics">
+                <article class="metric-card">
+                    <p class="metric-label">菜谱总数</p>
+                    <p id="hero-recipe-count" class="metric-value">0</p>
+                </article>
+                <article class="metric-card">
+                    <p class="metric-label">库存食材种类</p>
+                    <p id="hero-ingredient-kind-count" class="metric-value">0</p>
+                </article>
+                <article class="metric-card">
+                    <p class="metric-label">忌口条目</p>
+                    <p id="hero-taboo-count" class="metric-value">0</p>
+                </article>
+            </div>
+
+            <!-- 主操作区：复用原有 id，直接调用现有 script.js 的新增/重置逻辑 -->
+            <div class="hero-actions">
+                <button id="add-recipe-btn" type="button">新增菜品</button>
+                <button id="update-recipe-library-btn" type="button">重置菜谱库</button>
+            </div>
+
+            <!-- 搜索区：用于本页快速过滤卡片 -->
+            <div class="hero-search-row">
+                <label for="recipe-page-search-input">快速搜索</label>
+                <input
+                    id="recipe-page-search-input"
+                    type="text"
+                    placeholder="输入菜名、食材或营养标签，例如：鸡胸肉 / 高蛋白"
+                >
+            </div>
+        </header>
+
+        <!-- 主内容区：聚焦“我的菜谱库”管理 -->
+        <main class="recipes-main-content">
+            <!-- 菜谱库管理区：显示用户本地菜谱并支持分类筛选和删除 -->
+            <section class="cinema-panel" aria-labelledby="library-panel-title">
+                <div class="panel-head">
+                    <h2 id="library-panel-title">我的菜谱库</h2>
+                    <p>先选菜系查看对应菜谱；可直接删除不需要的菜谱。</p>
+                </div>
+
+                <!-- 菜系筛选条（先选菜系再看菜谱库） -->
+                <div id="recipe-cuisine-filters" class="recipe-cuisine-filters" aria-label="八大菜系筛选"></div>
+
+                <!-- 菜系状态条：明确当前筛选口径，避免误解“数量骤减” -->
+                <div class="recipe-cuisine-status-row" aria-live="polite">
+                    <p id="recipe-cuisine-status-text" class="recipe-cuisine-status-text">当前显示：全部菜系 · 0 道菜</p>
+                    <button id="reset-cuisine-filter-btn" class="mini-button cuisine-reset-button" type="button">
+                        <span aria-hidden="true">🌿</span>
+                        显示全部菜系
+                    </button>
+                </div>
+
+                <!-- 瀑布流菜谱卡片（由 script.js 动态渲染） -->
+                <div id="recipe-library-list" class="recipe-library-masonry" aria-live="polite"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 先加载原业务脚本：复用本地存储、菜谱增删、菜系筛选等逻辑 -->
+    <script src="../assets/js/script.js" defer></script>
+    <!-- 再加载菜谱页专属脚本：处理搜索、指标和视觉增强 -->
+    <script src="../assets/js/recipes-page.js" defer></script>
+</body>
+</html>

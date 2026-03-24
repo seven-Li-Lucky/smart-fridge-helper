@@ -1,0 +1,748 @@
+/* ==============================
+   菜谱独立页（与首页统一的卡片式插画风）
+   设计目标：
+   1) 与首页保持同一套柔和绿色视觉体系；
+   2) 保留卡片层级与生活化气质；
+   3) 强化“我的菜谱库”这一核心场景。
+   ============================== */
+
+:root {
+    --page-bg: linear-gradient(160deg, #f8f6ef 0%, #f4faf5 100%);
+    --paper-bg: #ffffff;
+    --panel-bg: rgba(255, 255, 255, 0.94);
+    --ink-main: #213027;
+    --ink-subtle: #5f6f66;
+    --brand-green: #4f9f6c;
+    --brand-green-hover: #3f8759;
+    --brand-orange: #f59f52;
+    --brand-orange-soft: rgba(245, 159, 82, 0.16);
+    --border-soft: #e5eee7;
+    --shadow-soft: 0 12px 30px rgba(52, 78, 61, 0.08);
+    --radius-xl: 22px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+
+    /* 菜谱页插画资源：仅用于视觉层，不涉及任何业务逻辑。 */
+    --recipes-hero-illustration: url("../images/optimized/recipes-hero.jpg");
+    --recipes-library-illustration: url("../images/optimized/recipes-library-bottom.jpg");
+    --recipes-library-top-illustration: url("../images/optimized/recipes-library-top.jpg");
+    --recipes-list-corner-illustration: url("../images/optimized/home-recipes-corner.jpg");
+}
+
+/* 统一盒模型，避免内外边距造成布局误差 */
+* {
+    box-sizing: border-box;
+}
+
+/* 页面基础底色：柔和纸感渐变 */
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink-main);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    background:
+        radial-gradient(circle at 10% 8%, #ffffff 0%, #ffffffcc 28%, transparent 58%),
+        radial-gradient(circle at 88% 18%, #ecf9ef 0%, #ecf9ef99 28%, transparent 60%),
+        var(--page-bg);
+}
+
+/* 性能优化：菜谱页装饰图延后到首屏可交互后再加载，优先展示正文与操作。 */
+body:not(.decor-media-ready) .recipes-hero::before,
+body:not(.decor-media-ready) .cinema-panel[aria-labelledby="library-panel-title"]::before,
+body:not(.decor-media-ready) .cinema-panel[aria-labelledby="library-panel-title"]::after {
+    background-image: none !important;
+}
+
+/* 页面主容器：居中并限制最大宽度 */
+.recipes-page-wrapper {
+    width: min(1220px, 94%);
+    margin: 24px auto 34px;
+    display: grid;
+    gap: 18px;
+    /* 防止内部长内容把页面撑出横向滚动。 */
+    min-width: 0;
+}
+
+/* 顶部英雄区：杂志封面感，突出标题与关键操作 */
+.recipes-hero {
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-xl);
+    padding: 18px 18px 16px 18px;
+    background:
+        radial-gradient(circle at 86% 14%, rgba(245, 159, 82, 0.11) 0%, rgba(255, 255, 255, 0) 34%),
+        radial-gradient(circle at 8% 78%, rgba(79, 159, 108, 0.1) 0%, rgba(255, 255, 255, 0) 40%),
+        var(--paper-bg);
+    box-shadow: var(--shadow-soft);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.recipes-hero::before {
+    /* Hero 插画层：cover 适配不同屏幕，避免缩放时拉伸变形。 */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--recipes-hero-illustration) right center / cover no-repeat;
+    /* 明显增强：提高透明度并轻微提饱和，提升插画存在感。 */
+    opacity: 0.52;
+    filter: saturate(1.04) contrast(1.02);
+    z-index: 0;
+}
+
+.recipes-hero::after {
+    /* 按要求取消一层白色遮罩：不再叠加 Hero 白膜。 */
+    content: none;
+}
+
+.recipes-hero > * {
+    /* 将真实内容抬到遮罩之上，避免被背景图遮挡。 */
+    position: relative;
+    z-index: 2;
+}
+
+/* 顶部第一行：左返回，右徽章 */
+.hero-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+/* 返回主页按钮：细边框胶囊风 */
+.hero-back-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--brand-green);
+    border: 1px solid #d6e8db;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.88rem;
+    background: #f2fbf4;
+    transition: transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+.hero-back-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px rgba(52, 78, 61, 0.12);
+}
+
+/* 右侧徽章：暖橙点缀，强化“专题页”身份 */
+.hero-badge {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    color: #8a5722;
+    background: #ffedd6;
+    border: 1px solid #ffd6a8;
+}
+
+/* 标题：墨绿主视觉，带轻微字距 */
+.recipes-hero h1 {
+    margin: 14px 0 8px 0;
+    font-size: clamp(1.8rem, 3.8vw, 2.55rem);
+    letter-spacing: 0.04em;
+    color: #1f4a34;
+}
+
+/* 副标题：弱层级说明文案 */
+#recipes-hero-subtitle {
+    margin: 0;
+    color: var(--ink-subtle);
+    line-height: 1.65;
+    font-size: 0.94rem;
+}
+
+/* 顶部指标区：三列信息卡 */
+.hero-metrics {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+/* 指标卡：浅底+细边，保持干净 */
+.metric-card {
+    border: 1px solid #e5eee7;
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    background: #fbfefb;
+}
+
+.metric-label {
+    margin: 0 0 6px 0;
+    color: #7b8a7e;
+    font-size: 0.8rem;
+}
+
+.metric-value {
+    margin: 0;
+    font-size: 1.42rem;
+    font-weight: 700;
+    color: #24533a;
+}
+
+/* 操作按钮区：并排展示 */
+.hero-actions {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+/* 通用按钮：墨绿主按钮风格 */
+button {
+    border: none;
+    border-radius: 11px;
+    padding: 9px 14px;
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--brand-green);
+    transition: transform 0.16s ease, background-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+    background: var(--brand-green-hover);
+    box-shadow: 0 10px 18px rgba(32, 58, 50, 0.2);
+}
+
+button:focus-visible {
+    outline: 3px solid rgba(47, 91, 78, 0.28);
+    outline-offset: 2px;
+}
+
+/* 次级按钮：删除等弱操作 */
+.secondary-button {
+    background: #8a7d6d;
+}
+
+.secondary-button:hover {
+    background: #736757;
+}
+
+/* 小按钮：卡片内紧凑操作 */
+.mini-button {
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+}
+
+/* 菜谱删除按钮：改为绿色主按钮风格，与首页“刷新推荐”同方向 */
+.recipe-delete-button {
+    background: var(--brand-green);
+    color: #ffffff;
+}
+
+.recipe-delete-button:hover {
+    background: var(--brand-green-hover);
+}
+
+/* 搜索区：纵向布局，阅读更轻松 */
+.hero-search-row {
+    margin-top: 14px;
+    display: grid;
+    gap: 6px;
+}
+
+.hero-search-row label {
+    color: #6f7f73;
+    font-size: 0.84rem;
+}
+
+.hero-search-row input {
+    width: 100%;
+    border: 1px solid #dbe8dd;
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: var(--ink-main);
+    background: #ffffff;
+}
+
+.hero-search-row input::placeholder {
+    color: #9aa89f;
+}
+
+/* 主内容区：两块面板垂直排布 */
+.recipes-main-content {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+/* 面板通用风格：白纸卡片感 */
+.cinema-panel {
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-xl);
+    padding: 14px;
+    background: var(--panel-bg);
+    box-shadow: var(--shadow-soft);
+}
+
+.cinema-panel[aria-labelledby="library-panel-title"] {
+    /* 我的菜谱库：保持卡片式清新底色，承载右下角装饰插画。 */
+    position: relative;
+    overflow: hidden;
+    /* 取消一层偏白感：降低白底强度，让顶部装饰图更显眼。 */
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(239, 249, 242, 0.84) 100%);
+}
+
+.cinema-panel[aria-labelledby="library-panel-title"]::before {
+    /* 装饰图放在右下角，采用渐隐边缘，避免抢占正文信息。 */
+    content: "";
+    position: absolute;
+    right: clamp(-34px, -3vw, -14px);
+    bottom: clamp(-42px, -3.8vw, -16px);
+    width: clamp(168px, 24vw, 260px);
+    height: clamp(168px, 24vw, 260px);
+    background: var(--recipes-library-illustration) center / contain no-repeat;
+    opacity: 0.24;
+    -webkit-mask-image: radial-gradient(ellipse 92% 92% at 100% 100%, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.78) 40%, rgba(0, 0, 0, 0.32) 72%, transparent 100%);
+    mask-image: radial-gradient(ellipse 92% 92% at 100% 100%, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.78) 40%, rgba(0, 0, 0, 0.32) 72%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.cinema-panel[aria-labelledby="library-panel-title"]::after {
+    /* 顶部装饰图：放在上方，边缘弱化处理，保持与页面整体风格一致。 */
+    content: "";
+    position: absolute;
+    top: clamp(-34px, -3.2vw, -12px);
+    left: clamp(-18px, -2.2vw, -8px);
+    width: clamp(190px, 30vw, 340px);
+    height: clamp(100px, 14vw, 156px);
+    background: var(--recipes-library-top-illustration) left top / contain no-repeat;
+    /* 明显增强顶部装饰图显示强度。 */
+    opacity: 0.33;
+    -webkit-mask-image: radial-gradient(ellipse 86% 86% at 10% 0%, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.8) 42%, rgba(0, 0, 0, 0.26) 74%, transparent 100%);
+    mask-image: radial-gradient(ellipse 86% 86% at 10% 0%, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.8) 42%, rgba(0, 0, 0, 0.26) 74%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.cinema-panel[aria-labelledby="library-panel-title"] > * {
+    /* 面板内文字和按钮层级置顶，保证交互稳定。 */
+    position: relative;
+    z-index: 1;
+}
+
+/* 面板标题区域 */
+.panel-head h2 {
+    margin: 0;
+    font-size: 1.12rem;
+    color: #23473c;
+}
+
+.panel-head p {
+    margin: 6px 0 10px 0;
+    color: #7a897f;
+    font-size: 0.87rem;
+}
+
+/* 菜系筛选条：放在分类筛选上方，先选菜系再看菜谱。 */
+.recipe-cuisine-filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+}
+
+/* 菜系状态提示条：显示当前筛选与数量口径 */
+.recipe-cuisine-status-row {
+    margin: 0 0 10px 0;
+    padding: 10px 12px;
+    border: 1px solid #dfece3;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #f8fcf9 0%, #f2faf5 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.recipe-cuisine-status-text {
+    margin: 0;
+    color: #456557;
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+
+/* “显示全部菜系”专属按钮：采用主色渐变与圆润胶囊样式，避免后台风格的灰棕按钮观感 */
+.cuisine-reset-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 14px;
+    border: none;
+    color: #ffffff;
+    background: linear-gradient(180deg, #6fbe8b 0%, #4f9f6c 100%);
+    box-shadow: 0 8px 16px rgba(79, 159, 108, 0.24);
+}
+
+.cuisine-reset-button:hover {
+    background: linear-gradient(180deg, #66b684 0%, #478f61 100%);
+    box-shadow: 0 10px 18px rgba(71, 143, 97, 0.28);
+}
+
+.cuisine-reset-button:focus-visible {
+    outline: 3px solid rgba(111, 190, 139, 0.36);
+    outline-offset: 2px;
+}
+
+.cuisine-reset-button span[aria-hidden="true"] {
+    font-size: 0.92rem;
+    line-height: 1;
+}
+
+/* 菜系按钮基础态。 */
+.recipe-cuisine-chip {
+    border: 1px solid #d7e9dc;
+    background: #f6fcf7;
+    color: #4b6356;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+/* 菜系按钮激活态。 */
+.recipe-cuisine-chip.is-active {
+    border-color: #a6d3b3;
+    background: #e8f7ec;
+    color: #2f6f45;
+}
+
+/* 分类筛选条：横向可滚动，避免分类过多挤压 */
+.recipe-library-filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+}
+
+/* 分类按钮基础态 */
+.recipe-library-filter-chip {
+    border: 1px solid #d7e9dc;
+    background: #fbfefb;
+    color: #425c4e;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+/* 分类按钮激活态：墨绿反白 */
+.recipe-library-filter-chip.is-active {
+    border-color: #4f9f6c;
+    background: #4f9f6c;
+    color: #ffffff;
+}
+
+/* 瀑布流：杂志式菜谱墙 */
+.recipe-library-masonry {
+    column-count: 3;
+    column-gap: 10px;
+    /* 作为右上角装饰图定位参照层，避免影响原有瀑布流业务渲染。 */
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+}
+
+.recipe-library-masonry::before {
+    /* 菜谱列表右上角装饰图：按首页同风格做弱化渐变，不遮挡内容。 */
+    content: "";
+    position: absolute;
+    top: clamp(-18px, -1.8vw, -8px);
+    right: clamp(-16px, -1.6vw, -8px);
+    width: clamp(136px, 18vw, 220px);
+    height: clamp(92px, 12vw, 150px);
+    background: var(--recipes-list-corner-illustration) right top / contain no-repeat;
+    opacity: 0.22;
+    -webkit-mask-image: radial-gradient(ellipse 92% 92% at 100% 0%, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.82) 42%, rgba(0, 0, 0, 0.28) 74%, transparent 100%);
+    mask-image: radial-gradient(ellipse 92% 92% at 100% 0%, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0.82) 42%, rgba(0, 0, 0, 0.28) 74%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* 菜谱库卡片与空卡片 */
+.recipe-library-card,
+.recipe-library-empty-card {
+    break-inside: avoid;
+    margin-bottom: 10px;
+    border: 1px solid #e5eee7;
+    border-radius: 12px;
+    padding: 10px;
+    background: #ffffff;
+    box-shadow: 0 8px 16px rgba(57, 83, 66, 0.08);
+    /* 抬高卡片内容层级，确保装饰图永远在底层。 */
+    position: relative;
+    z-index: 1;
+}
+
+.recipe-library-empty-card {
+    border-style: dashed;
+    color: #6f8377;
+}
+
+.recipe-library-card-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.recipe-library-card-title {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #264d42;
+}
+
+.recipe-library-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.recipe-library-category-tag,
+.recipe-library-nutrition-tag {
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+}
+
+.recipe-library-category-tag {
+    background: #e7f5eb;
+    color: #2f6f45;
+}
+
+.recipe-library-nutrition-tag {
+    background: #ffedd6;
+    color: #8a5722;
+}
+
+.recipe-library-card p,
+.recipe-library-card ul {
+    margin: 0;
+    color: #5a6d64;
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+.recipe-library-card ul {
+    margin-top: 8px;
+    padding-left: 18px;
+}
+
+/* 全量菜品网格 */
+.recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    align-items: stretch;
+}
+
+/* 食谱卡片：关键改动之一 -> 使用纵向 flex，保证按钮能底部对齐 */
+.recipe-card {
+    border: 1px solid #e5eee7;
+    border-radius: 16px;
+    padding: 12px;
+    background: #ffffff;
+    box-shadow: 0 10px 18px rgba(57, 83, 66, 0.08);
+    transition: transform 0.16s ease, box-shadow 0.2s ease;
+    display: flex; /* 关键：让卡片内部变成纵向布局 */
+    flex-direction: column; /* 关键：把按钮压到底部 */
+    min-height: 100%; /* 关键：同一行内卡片高度一致时可对齐底部按钮 */
+}
+
+.recipe-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 24px rgba(57, 83, 66, 0.12);
+}
+
+.recipe-card h3,
+.recipe-card h4 {
+    margin: 0 0 8px 0;
+    color: #21483c;
+    font-size: 1rem;
+}
+
+.recipe-card p,
+.recipe-card ul {
+    margin: 0 0 8px 0;
+    color: #5c6e66;
+    line-height: 1.58;
+    font-size: 0.88rem;
+}
+
+.recipe-card ul {
+    padding-left: 18px;
+}
+
+/* 分类标签 */
+.recipe-category-tag {
+    display: inline-block;
+    margin: 0 0 8px 0;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: #2f6f45;
+    background: #e7f5eb;
+    font-size: 0.76rem;
+}
+
+/* 推荐徽章 */
+.recommended-badge {
+    display: inline-block;
+    margin: 0 0 8px 0;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: #8a5722;
+    background: #ffedd6;
+    font-size: 0.76rem;
+}
+
+/* 营养标签 */
+.nutrition-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 8px 0;
+}
+
+.nutrition-tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eef8f1;
+    color: #3f6553;
+    font-size: 0.75rem;
+}
+
+/* 风险文案 */
+.recipe-alert-text {
+    color: #c6673b;
+    font-size: 0.83rem;
+}
+
+/* “做这道菜”按钮：关键改动之二 -> margin-top:auto 保证底部对齐 */
+.recipe-card .cook-button {
+    width: 100%;
+    margin-top: auto;
+}
+
+/* 占位卡片 */
+.recipe-placeholder {
+    border-style: dashed;
+    color: #73867b;
+}
+
+/* 滚动条轻量美化 */
+* {
+    /* Firefox 使用标准宽度，提升拖动命中率。 */
+    scrollbar-width: auto;
+    scrollbar-color: #bfd7c5 #edf3ee;
+}
+
+*::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+}
+
+*::-webkit-scrollbar-track {
+    background: #edf3ee;
+    border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: #bfd7c5;
+    border: 3px solid #edf3ee;
+    border-radius: 999px;
+}
+
+/* 中屏：指标卡单列，瀑布流双列 */
+@media (max-width: 960px) {
+    .recipes-hero::before {
+        opacity: 0.34;
+        background-position: center top;
+    }
+
+    .hero-metrics {
+        grid-template-columns: 1fr;
+    }
+
+    .recipe-library-masonry {
+        column-count: 2;
+    }
+
+    .recipe-library-masonry::before {
+        width: clamp(116px, 20vw, 170px);
+        height: clamp(82px, 11vw, 118px);
+        opacity: 0.17;
+    }
+}
+
+/* 小屏：间距缩小并改为单列 */
+@media (max-width: 640px) {
+    .recipes-page-wrapper {
+        width: 95%;
+        margin-top: 14px;
+        gap: 12px;
+    }
+
+    .recipes-hero,
+    .cinema-panel {
+        padding: 12px;
+    }
+
+    .hero-actions button {
+        width: 100%;
+    }
+
+    .recipe-cuisine-status-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .cuisine-reset-button {
+        width: 100%;
+    }
+
+    .recipe-library-masonry {
+        column-count: 1;
+    }
+
+    .recipe-library-masonry::before {
+        width: clamp(92px, 30vw, 128px);
+        height: clamp(66px, 18vw, 92px);
+        opacity: 0.13;
+    }
+
+    .recipe-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .recipes-hero::before {
+        opacity: 0.26;
+    }
+
+    .cinema-panel[aria-labelledby="library-panel-title"]::before {
+        width: clamp(124px, 36vw, 170px);
+        height: clamp(124px, 36vw, 170px);
+        opacity: 0.17;
+    }
+
+    .cinema-panel[aria-labelledby="library-panel-title"]::after {
+        width: clamp(136px, 44vw, 220px);
+        height: clamp(78px, 20vw, 118px);
+        opacity: 0.18;
+    }
+}

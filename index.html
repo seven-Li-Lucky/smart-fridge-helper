@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>冰箱食材助手</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <header class="hero-card" aria-labelledby="hero-title">
+            <div class="hero-text-block">
+                <p class="hero-badge">家庭饮食小助手</p>
+                <div class="hero-title-row">
+                    <h1 id="hero-title">冰箱食材助手</h1>
+                    <section id="hero-seasonal-card" class="hero-seasonal-card hero-seasonal-inline" aria-label="今天天气和时令">
+                        <div class="hero-seasonal-card-head">
+                            <p id="hero-seasonal-date" class="hero-seasonal-date">今天 · --</p>
+                            <span id="hero-seasonal-tag" class="hero-seasonal-tag">时令参考</span>
+                        </div>
+                        <div class="hero-seasonal-main">
+                            <span id="hero-seasonal-sticker" class="hero-seasonal-sticker" aria-hidden="true">🌤️</span>
+                            <p id="seasonal-context-summary" class="seasonal-context-summary">正在准备今天的天气、节气和节日推荐...</p>
+                        </div>
+                    </section>
+                </div>
+                <p id="hero-subtitle" class="hero-subtitle">帮你记住冰箱里有什么，优先消耗临期食材，还能按现有库存推荐菜谱。</p>
+                <div class="hero-actions">
+                    <a class="hero-primary-action" href="#stock-in-assistant-title">马上添加食材</a>
+                    <a class="hero-secondary-action" href="#recommend-title">先看今日推荐</a>
+                </div>
+            </div>
+
+            <div class="hero-side-stack">
+                <section class="hero-user-context" aria-label="用户背景设置">
+                <div class="hero-context-head">
+                    <h2>饮食偏好与就餐人数</h2>
+                    <p>先设置这里，后续推荐会一直按你的家庭习惯计算。</p>
+                </div>
+
+                <section class="top-settings-row" aria-label="全局设置">
+                    <div class="control-card top-setting-card">
+                        <label for="household-size-select">几人餐</label>
+                        <select id="household-size-select">
+                            <option value="1">1 人餐</option>
+                            <option value="2" selected>2 人餐</option>
+                            <option value="3">3 人餐</option>
+                            <option value="4">4 人餐</option>
+                            <option value="5">5 人餐</option>
+                            <option value="6">6 人餐</option>
+                        </select>
+                    </div>
+
+                    <div class="control-card control-card-wide top-setting-card">
+                        <label for="taboo-input">忌口设置</label>
+                        <div class="taboo-input-row">
+                            <input id="taboo-input" type="text" placeholder="例如：香菜 / 辣椒 / 花生">
+                            <button id="add-taboo-btn" type="button">添加忌口</button>
+                        </div>
+                        <div id="taboo-list" class="taboo-list" aria-live="polite"></div>
+                    </div>
+                </section>
+
+                <div class="hero-context-illustration" aria-hidden="true">
+                    <article class="hero-context-illu-card">
+                        <span class="hero-context-illu-icon">👨‍👩‍👧‍👦</span>
+                        <p>按就餐人数自动调整份量</p>
+                    </article>
+                    <article class="hero-context-illu-card">
+                        <span class="hero-context-illu-icon">🧾</span>
+                        <p>记住忌口，推荐更安心</p>
+                    </article>
+                    <article class="hero-context-illu-card">
+                        <span class="hero-context-illu-icon">🍲</span>
+                        <p>每天给你更贴合的做饭建议</p>
+                    </article>
+                </div>
+                </section>
+            </div>
+        </header>
+
+        <main class="home-content">
+            <section class="first-screen-grid" aria-label="第一屏重点功能">
+                <section class="panel add-ingredient-card" aria-labelledby="stock-center-title">
+                    <div class="panel-toolbar">
+                        <h2 id="stock-center-title" class="panel-title">
+                            <span class="panel-title-icon" aria-hidden="true">🥬</span>
+                            添加食材
+                        </h2>
+                        <button id="add-ingredient-btn" type="button">+ 添加食材</button>
+                    </div>
+
+                    <section class="stock-in-assistant" aria-labelledby="stock-in-assistant-title">
+                        <h3 id="stock-in-assistant-title">快速添加今天买到的食材</h3>
+
+                        <div class="stock-in-mode-switch">
+                            <button id="stock-in-mode-quick-btn" class="mini-button is-active" type="button">快速添加</button>
+                            <button id="stock-in-mode-manual-btn" class="mini-button secondary-button" type="button">详细添加</button>
+                        </div>
+
+                        <div id="stock-in-quick-panel" class="stock-in-panel">
+                            <label for="quick-ingredient-input">食材名称（支持别名与联想）</label>
+                            <input id="quick-ingredient-input" type="text" placeholder="例如：西红柿（会识别为番茄）">
+                            <div id="quick-ingredient-suggestions" class="quick-suggestion-list" aria-live="polite"></div>
+
+                            <div class="quick-form-row">
+                                <div>
+                                    <label for="quick-quantity-input">数量</label>
+                                    <input id="quick-quantity-input" type="number" min="0.1" step="0.1" value="1">
+                                </div>
+                                <div>
+                                    <label for="quick-unit-select">单位</label>
+                                    <select id="quick-unit-select">
+                                        <option value="个">个</option>
+                                        <option value="根">根</option>
+                                        <option value="克">克</option>
+                                        <option value="毫升">毫升</option>
+                                        <option value="颗">颗</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="quick-purchase-date">购买日期</label>
+                                    <input id="quick-purchase-date" type="date">
+                                </div>
+                            </div>
+
+                            <div class="quick-form-row">
+                                <div>
+                                    <label for="quick-storage-type">存储位置</label>
+                                    <select id="quick-storage-type">
+                                        <option value="room_temp">常温</option>
+                                        <option value="fridge" selected>冷藏</option>
+                                        <option value="freezer">冷冻</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="quick-storage-zone">分区</label>
+                                    <select id="quick-storage-zone"></select>
+                                </div>
+                                <div>
+                                    <label for="quick-storage-hint">保存建议</label>
+                                    <input id="quick-storage-hint" type="text" readonly>
+                                </div>
+                            </div>
+
+                            <div class="quick-common-area">
+                                <p>一键快速添加</p>
+                                <div id="quick-one-tap-ingredients" class="quick-common-list"></div>
+                                <p>常用食材快捷添加</p>
+                                <div id="quick-common-ingredients" class="quick-common-list"></div>
+                            </div>
+
+                            <button id="quick-stock-in-btn" type="button">添加到冰箱</button>
+                        </div>
+
+                        <div id="stock-in-manual-panel" class="stock-in-panel is-hidden">
+                            <p>需要更详细的数量、单位和到期日确认时，可使用详细添加。</p>
+                            <button id="open-manual-stock-in-btn" type="button">打开详细添加</button>
+                        </div>
+                    </section>
+                </section>
+
+                <section class="panel quick-expiry-reminder" aria-labelledby="quick-expiry-title">
+                    <div class="quick-expiry-header">
+                        <h2 id="quick-expiry-title" class="panel-title">
+                            <span class="panel-title-icon" aria-hidden="true">⏳</span>
+                            临期提醒
+                        </h2>
+                        <span class="soft-icon" aria-hidden="true">🔔</span>
+                    </div>
+
+                    <div class="expiry-kpi-grid">
+                        <p id="quick-expiry-summary-today" class="expiry-kpi">0 个食材今天到期</p>
+                        <p id="quick-expiry-summary-soon" class="expiry-kpi">0 个食材 3 天内过期</p>
+                    </div>
+                    <p id="quick-expiry-summary-recipe" class="expiry-recipe-hint">推荐优先做：暂无可制作菜品</p>
+
+                    <div class="focus-divider" role="presentation"></div>
+
+                    <p id="focus-expiring-summary" class="focus-main-value">先添加食材，系统会自动帮你盯住临期风险。</p>
+                    <ul id="focus-expiring-list" class="focus-mini-list">
+                        <li>
+                            <span class="focus-list-icon" aria-hidden="true">🌿</span>
+                            <span>添加后会显示“今天优先处理”和“3 天内处理”建议。</span>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="panel recommend-card" aria-labelledby="recommend-title">
+                    <div class="panel-toolbar focus-recommend-toolbar">
+                        <div>
+                            <h2 id="recommend-title" class="panel-title">
+                                <span class="panel-title-icon" aria-hidden="true">🍽️</span>
+                                今日推荐
+                            </h2>
+                            <p id="focus-recommend-summary" class="focus-recommend-summary">根据库存、临期和忌口自动为你挑选。</p>
+                        </div>
+                        <div class="toolbar-actions">
+                            <button id="refresh-recommend" type="button">刷新推荐</button>
+                            <button id="open-recipe-panel-btn" type="button" class="secondary-button">管理菜谱</button>
+                        </div>
+                    </div>
+
+                    <div id="recommended-recipes" class="recommend-carousel recipe-scroll-area" aria-live="polite">
+                        <article class="app-loading-card recipe-skeleton-card" aria-hidden="true">
+                            <div class="app-loading-illustration"></div>
+                            <div class="skeleton-line skeleton-title"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-pill"></div>
+                        </article>
+                        <article class="app-loading-card recipe-skeleton-card" aria-hidden="true">
+                            <div class="app-loading-illustration"></div>
+                            <div class="skeleton-line skeleton-title"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-pill"></div>
+                        </article>
+                    </div>
+                </section>
+            </section>
+
+            <section class="second-screen-grid" aria-label="第二屏功能">
+                <section class="panel inventory-card" aria-labelledby="inventory-title">
+                    <div class="panel-toolbar">
+                        <h2 id="inventory-title" class="panel-title">
+                            <span class="panel-title-icon" aria-hidden="true">🧊</span>
+                            冰箱里的食材
+                        </h2>
+                        <div class="toolbar-actions">
+                            <button id="undo-delete-ingredient-btn" class="mini-button secondary-button" type="button">撤销删除</button>
+                            <button id="clear-fridge-btn" class="mini-button secondary-button" type="button">一键清空冰箱</button>
+                        </div>
+                    </div>
+
+                    <div class="focus-metrics-grid">
+                        <article class="focus-metric-item">
+                            <p class="focus-metric-label">食材种类</p>
+                            <p id="focus-total-kinds" class="focus-metric-value">0</p>
+                        </article>
+                        <article class="focus-metric-item">
+                            <p class="focus-metric-label">库存条目</p>
+                            <p id="focus-total-entries" class="focus-metric-value">0</p>
+                        </article>
+                        <article class="focus-metric-item">
+                            <p class="focus-metric-label">临期数量</p>
+                            <p id="focus-expiring-count" class="focus-metric-value">0</p>
+                        </article>
+                        <article class="focus-metric-item">
+                            <p class="focus-metric-label">尽快处理</p>
+                            <p id="focus-expired-count" class="focus-metric-value">0</p>
+                        </article>
+                    </div>
+
+                    <div id="ingredients-list" class="ingredients-list-container">
+                        <div class="ingredients-card-list">
+                            <article class="ingredient-empty-card app-empty-state-card">
+                                <span class="app-empty-illustration" aria-hidden="true">🧊</span>
+                                <p class="app-empty-title">冰箱还是空的</p>
+                                <p class="app-empty-desc">先添加几样食材吧，系统会自动帮你整理库存状态。</p>
+                                <p class="app-empty-hint">可先使用“快速添加”记录今天买到的食材。</p>
+                            </article>
+                        </div>
+                    </div>
+
+                    <details id="inventory-extra-details" class="secondary-details">
+                        <summary>入库历史与撤销</summary>
+                        <div class="secondary-details-body">
+                            <section class="stock-in-history" aria-labelledby="stock-in-history-title">
+                                <div class="panel-toolbar">
+                                    <h3 id="stock-in-history-title">最近添加</h3>
+                                    <button id="undo-last-stock-in-btn" class="mini-button secondary-button" type="button">撤销最近一次</button>
+                                </div>
+                                <ul id="recent-stock-in-list" class="recent-stock-in-list"></ul>
+                            </section>
+                        </div>
+                    </details>
+                </section>
+
+                <section class="panel recipes-card" aria-labelledby="dish-center-title">
+                    <div class="panel-toolbar">
+                        <h2 id="dish-center-title" class="panel-title">
+                            <span class="panel-title-icon" aria-hidden="true">📋</span>
+                            菜谱列表
+                        </h2>
+                    </div>
+
+                    <section class="all-recipes-section" aria-labelledby="all-recipes-title">
+                        <h3 id="all-recipes-title">可以做的菜</h3>
+                        <div id="all-recipes" class="recipe-grid recipe-scroll-area">
+                            <article class="app-loading-card recipe-skeleton-card" aria-hidden="true">
+                                <div class="app-loading-illustration"></div>
+                                <div class="skeleton-line skeleton-title"></div>
+                                <div class="skeleton-line"></div>
+                                <div class="skeleton-line"></div>
+                                <div class="skeleton-pill"></div>
+                            </article>
+                            <article class="app-loading-card recipe-skeleton-card" aria-hidden="true">
+                                <div class="app-loading-illustration"></div>
+                                <div class="skeleton-line skeleton-title"></div>
+                                <div class="skeleton-line"></div>
+                                <div class="skeleton-line"></div>
+                                <div class="skeleton-pill"></div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <details id="recipe-center-details" class="secondary-details">
+                        <summary>管理菜谱（添加我的常做菜）</summary>
+                        <div class="secondary-details-body">
+                            <section id="recipe-library-panel" class="recipe-library-panel" aria-labelledby="recipe-library-title">
+                                <h3 id="recipe-library-title">管理菜谱</h3>
+                                <p>把你常做的菜加进来，系统会更懂你的口味与做饭习惯。</p>
+                                <div class="recipe-library-actions">
+                                    <button id="add-recipe-btn" type="button">新增菜品</button>
+                                    <button id="update-recipe-library-btn" type="button" class="secondary-button">重置菜谱库</button>
+                                </div>
+                                <div id="recipe-library-filters" class="recipe-library-filters" aria-label="菜谱分类筛选"></div>
+                                <div id="recipe-library-list" class="recipe-library-masonry" aria-live="polite"></div>
+                            </section>
+                        </div>
+                    </details>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <script src="assets/js/script.js" defer></script>
+</body>
+</html>
